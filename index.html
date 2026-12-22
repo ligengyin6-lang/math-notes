@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曲面积分 · 知识点专题讲义</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+:root{
+  --paper:#fbf8f2;
+  --paper2:#f4eee1;
+  --paper3:#eee5d5;
+  --ink:#1b1a17;
+  --ink2:#3f3b34;
+  --muted:#857d6f;
+  --line:#e2d9c8;
+  --red:#a8402a;
+  --blue:#2a5a74;
+  --green:#3c6b4b;
+  --gold:#93731f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  font-size:16px;
+  line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:#f0dcc4}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(42,90,116,.3)}
+a:hover{border-bottom-color:var(--blue)}
+
+/* 顶部阅读进度 */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--red);z-index:99;transition:width .1s linear}
+
+/* 离线提示 */
+#cdnNote{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:98;
+  background:#3a3229;color:#f7efe2;font-size:13px;padding:9px 16px;border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+body.no-katex #cdnNote{display:block}
+
+.wrap{
+  display:grid;
+  grid-template-columns:230px minmax(0,1fr);
+  gap:52px;
+  max-width:1200px;
+  margin:0 auto;
+  padding:0 36px;
+}
+
+/* ---------- 侧边目录 ---------- */
+aside{position:sticky;top:0;height:100vh;padding:48px 0 40px;overflow-y:auto;scrollbar-width:thin}
+.side-title{font-size:11px;letter-spacing:.2em;color:var(--muted);margin:0 0 14px;font-weight:600}
+.toc{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{
+  display:flex;gap:9px;align-items:baseline;
+  padding:4px 0 4px 12px;
+  font-size:13px;line-height:1.5;color:var(--ink2);
+  border-left:2px solid transparent;border-bottom:none;
+  transition:color .15s,border-color .15s;
+}
+.toc a:hover{color:var(--red)}
+.toc a .idx{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:10.5px;color:var(--muted);min-width:16px}
+.toc a.active{color:var(--red);border-left-color:var(--red);font-weight:600}
+.toc a.active .idx{color:var(--red)}
+.side-foot{margin-top:24px;font-size:12px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
+.side-foot button{
+  display:block;width:100%;margin-bottom:8px;
+  font:inherit;font-size:12.5px;color:var(--ink2);
+  background:#fff;border:1px solid var(--line);border-radius:3px;
+  padding:6px 10px;cursor:pointer;transition:all .15s;
+}
+.side-foot button:hover{border-color:var(--red);color:var(--red)}
+
+/* ---------- 正文 ---------- */
+main{padding:52px 0 120px;min-width:0}
+.prose{max-width:812px}
+
+/* 头图 */
+.hero{position:relative;padding:8px 0 38px;border-bottom:2px solid var(--ink);margin-bottom:50px}
+.hero .kicker{font-size:11.5px;letter-spacing:.26em;color:var(--red);font-weight:600;margin-bottom:14px}
+.hero h1{
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  font-size:58px;line-height:1.14;margin:0 0 14px;letter-spacing:.02em;font-weight:700;
+}
+.hero .sub{font-size:16px;color:var(--ink2);margin:0;max-width:640px}
+.hero .glyph{
+  position:absolute;right:0;top:-30px;font-family:Georgia,"Songti SC",serif;
+  font-size:210px;line-height:1;color:var(--paper3);z-index:-1;user-select:none;
+}
+.hero-lead{
+  margin-top:26px;padding:16px 20px;background:#fff;border:1px solid var(--line);
+  border-left:3px solid var(--ink);border-radius:0 3px 3px 0;font-size:15px;color:var(--ink2);
+}
+.hero-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.hero-meta span{border:1px solid var(--line);background:#fff;padding:3px 9px;border-radius:2px}
+
+/* 章节 */
+section.sec{margin-bottom:72px;scroll-margin-top:24px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sec-head .num{
+  font-family:ui-monospace,"SF Mono",Consolas,monospace;
+  font-size:12px;letter-spacing:.16em;color:var(--red);font-weight:600;
+}
+.sec-head h2{
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  font-size:29px;margin:0;font-weight:700;letter-spacing:.01em;line-height:1.3;
+}
+h3{font-size:16.5px;margin:30px 0 10px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+h3::before{content:"";display:inline-block;width:7px;height:7px;background:var(--red);margin-right:10px;vertical-align:2px}
+h4{font-size:14.5px;margin:18px 0 6px;font-weight:700;color:var(--ink2)}
+p{margin:10px 0}
+strong{font-weight:700;color:#000}
+em{font-style:normal;background:linear-gradient(transparent 62%,#f6e2b8 62%);padding:0 1px}
+ul,ol{padding-left:22px;margin:10px 0}
+li{margin:6px 0}
+
+/* 公式块 */
+.formula{
+  background:var(--paper2);border-left:3px solid var(--red);
+  padding:15px 22px;margin:20px 0;border-radius:0 3px 3px 0;overflow-x:auto;
+}
+.formula .katex-display{margin:0}
+.formula-label{font-size:11.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:6px;font-weight:600}
+.formula.blue{border-left-color:var(--blue);background:#eef2f4}
+
+/* 强调块 */
+.warn,.tip,.note{
+  padding:14px 18px;margin:18px 0;border-radius:0 3px 3px 0;font-size:15px;
+}
+.warn{background:#fdf1ec;border:1px solid #f0d6cc;border-left:3px solid var(--red)}
+.tip{background:#eef4f6;border:1px solid #d6e3e9;border-left:3px solid var(--blue)}
+.note{background:#f3f6ee;border:1px solid #dde6d4;border-left:3px solid var(--green)}
+.warn b,.tip b,.note b{display:inline-block;margin-right:6px}
+.warn b{color:var(--red)}
+.tip b{color:var(--blue)}
+.note b{color:var(--green)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;background:#fff}
+th,td{padding:9px 12px;border:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--paper2);font-weight:600;font-size:12.5px;letter-spacing:.04em;color:var(--ink2)}
+tbody tr:nth-child(even){background:#fcfaf5}
+td.c{text-align:center}
+td.k{font-weight:600;color:var(--ink);white-space:nowrap}
+.tbl-wrap{overflow-x:auto}
+
+/* 例题 */
+.ex{background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px 22px 14px;margin:16px 0}
+.ex .ex-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ex .tag{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#fff;background:var(--red);padding:2px 8px;border-radius:2px;letter-spacing:.06em}
+.ex .tag.b{background:var(--blue)}
+.ex .tag.g{background:var(--green)}
+.ex .ex-head .lv{font-size:12px;color:var(--muted)}
+.ex p{margin:6px 0}
+details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--blue);font-size:13.5px;font-weight:600;list-style:none;user-select:none;letter-spacing:.02em}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;margin-right:7px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding-top:10px;font-size:15px;color:var(--ink2)}
+details .body p:first-child{margin-top:0}
+
+/* 交互演示 */
+.demo{background:#fff;border:1px solid var(--line);border-radius:5px;padding:18px 20px 14px;margin:22px 0}
+.demo-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.demo-head .t{font-size:14px;font-weight:700;color:var(--ink2)}
+.demo-head .t span{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:8px}
+.demo svg{width:100%;height:auto;display:block;touch-action:none}
+.demo-ctrl{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+.demo-ctrl label{font-size:12.5px;color:var(--muted);white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:120px;height:3px;background:var(--paper3);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--red);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--red);border:2px solid #fff;cursor:pointer}
+.btn{
+  font:inherit;font-size:12.5px;color:var(--ink2);background:#fff;
+  border:1px solid var(--line);border-radius:3px;padding:5px 12px;cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--red);color:var(--red)}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;margin-top:12px;overflow:hidden}
+.readout.four{grid-template-columns:repeat(4,1fr)}
+.readout div{background:#fcfaf5;padding:8px 11px;font-size:12px;color:var(--muted);line-height:1.45}
+.readout div b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:14.5px;color:var(--ink);font-weight:600;margin-top:2px}
+
+/* 流程 */
+.flow{margin:22px 0;counter-reset:step}
+.flow-item{position:relative;padding:0 0 20px 46px}
+.flow-item:not(:last-child)::before{
+  content:"";position:absolute;left:15px;top:26px;bottom:0;width:1px;background:var(--line);
+}
+.flow-item .dot{
+  position:absolute;left:0;top:0;width:31px;height:31px;border-radius:50%;
+  background:#fff;border:1px solid var(--red);color:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;
+}
+.flow-item h4{margin:4px 0 4px;font-size:15px;font-weight:700}
+.flow-item p{margin:0;font-size:14.5px;color:var(--ink2)}
+
+/* 易错 */
+.traps{list-style:none;padding:0;margin:18px 0;counter-reset:trap}
+.traps li{
+  position:relative;padding:10px 16px 10px 44px;margin:10px 0;
+  background:#fff;border:1px solid var(--line);border-radius:3px;font-size:15px;
+}
+.traps li::before{
+  counter-increment:trap;content:"✕";
+  position:absolute;left:16px;top:10px;color:var(--red);font-weight:700;
+}
+.traps li b{color:var(--red)}
+
+/* 对照卡 */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:16px 18px}
+.card.head-red{border-top:3px solid var(--red)}
+.card.head-blue{border-top:3px solid var(--blue)}
+.card .ct{font-size:13px;font-weight:700;letter-spacing:.06em;margin-bottom:4px}
+.card.head-red .ct{color:var(--red)}
+.card.head-blue .ct{color:var(--blue)}
+.card .cd{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* 页脚 */
+.foot{margin-top:76px;padding-top:22px;border-top:2px solid var(--ink);font-size:13px;color:var(--muted);line-height:1.9}
+.foot .quote{
+  font-family:"Songti SC","Noto Serif SC",Georgia,serif;
+  font-size:19px;color:var(--ink);line-height:1.7;margin-bottom:14px;
+}
+
+/* 响应式 */
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr;gap:0;padding:0 22px}
+  aside{position:static;height:auto;padding:26px 0 0;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .toc{display:flex;flex-wrap:wrap;gap:2px}
+  .toc a{padding:4px 10px;border-left:none;border:1px solid var(--line);border-radius:3px;font-size:12.5px}
+  .toc a.active{border-color:var(--red);background:#fdf1ec}
+  .side-foot{display:flex;gap:8px;margin-top:14px}
+  .side-foot button{margin-bottom:0}
+  main{padding:20px 0 80px}
+  .hero h1{font-size:40px}
+  .hero .glyph{font-size:140px;top:-10px}
+  .sec-head h2{font-size:24px}
+  .cards{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .hero h1{font-size:33px}
+  .readout,.readout.four{grid-template-columns:1fr 1fr}
+  body{font-size:15.5px}
+}
+
+/* 打印 */
+@media print{
+  #progress,#cdnNote,aside,.demo-ctrl{display:none!important}
+  .wrap{display:block;max-width:none;padding:0}
+  main{padding:0}
+  body{background:#fff;font-size:11pt}
+  .hero h1{font-size:32pt}
+  section.sec{page-break-inside:auto;margin-bottom:24px}
+  .ex,.formula,.demo,table,.card{page-break-inside:avoid}
+  details .body{display:block!important}
+  a{color:inherit;border:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="cdnNote">公式渲染库未加载（当前离线），页面中的 LaTeX 以原文显示。联网后刷新即可恢复排版。</div>
+
+<div class="wrap">
+<aside>
+  <p class="side-title">目 录</p>
+  <ul class="toc">
+    <li><a href="#s1"><span class="idx">01</span>全景：两类积分对照</a></li>
+    <li><a href="#s2"><span class="idx">02</span>曲面、法向量与定向</a></li>
+    <li><a href="#s3"><span class="idx">03</span>第一类：定义与性质</a></li>
+    <li><a href="#s4"><span class="idx">04</span>第一类：怎么算</a></li>
+    <li><a href="#s5"><span class="idx">05</span>第二类：通量</a></li>
+    <li><a href="#s6"><span class="idx">06</span>第二类：怎么算</a></li>
+    <li><a href="#s7"><span class="idx">07</span>两类积分的桥</a></li>
+    <li><a href="#s8"><span class="idx">08</span>高斯公式</a></li>
+    <li><a href="#s9"><span class="idx">09</span>补面与奇点</a></li>
+    <li><a href="#s10"><span class="idx">10</span>斯托克斯公式</a></li>
+    <li><a href="#s11"><span class="idx">11</span>对称性与速算</a></li>
+    <li><a href="#s12"><span class="idx">12</span>经典例题</a></li>
+    <li><a href="#s13"><span class="idx">13</span>易错清单</a></li>
+    <li><a href="#s14"><span class="idx">14</span>解题流程速查</a></li>
+  </ul>
+  <div class="side-foot">
+    <button id="expandAll" type="button">展开全部解析</button>
+    <button onclick="window.print()" type="button">打印 / 存为 PDF</button>
+  </div>
+</aside>
+
+<main>
+<div class="prose">
+
+<header class="hero">
+  <div class="glyph">Σ</div>
+  <div class="kicker">高 等 数 学 · 多 元 积 分 学 专 题</div>
+  <h1>曲面积分</h1>
+  <p class="sub">从"一张曲面上堆了多少东西"到"有多少东西穿过了这张曲面"——同一个曲面，两种问法、两套算法，中间由方向余弦和高斯公式连成一体。</p>
+  <div class="hero-lead">
+    一句话抓住核心：<strong>第一类曲面积分问"曲面本身有多少"，第二类曲面积分问"穿过曲面的有多少"</strong>。前者无向，微元永远为正；后者必须指定"侧"，微元可正可负。把二者打通的 <em>$\mathrm{d}x\mathrm{d}y=\cos\gamma\,\mathrm{d}S$</em> 与 <em>高斯公式</em>，才是绝大多数计算题真正的入口。
+  </div>
+  <div class="hero-meta">
+    <span>适用范围：数学一</span>
+    <span>数二、数三不考曲面积分</span>
+    <span>配套：格林公式 · 三重积分</span>
+  </div>
+</header>
+
+<!-- ================= 01 ================= -->
+<section class="sec" id="s1">
+  <div class="sec-head"><span class="num">01</span><h2>全景：两类积分对照</h2></div>
+
+  <p>曲面积分做的事，就是把积分区域从"平面区域"换成"空间中的一张曲面"。但换区域带出一个新问题：<strong>平面区域没有正反之分，曲面有</strong>。于是曲面积分被拆成两个家族。</p>
+
+  <div class="cards">
+    <div class="card head-red">
+      <div class="ct">第一类 · 对面积的曲面积分</div>
+      <div class="cd">微元是无向面积 $\mathrm{d}S\gt 0$。关注"曲面这张皮本身"，比如面密度、面积、形心。与曲面取哪一侧完全无关。</div>
+    </div>
+    <div class="card head-blue">
+      <div class="ct">第二类 · 对坐标的曲面积分</div>
+      <div class="cd">微元是有向投影 $\mathrm{d}y\mathrm{d}z,\ \mathrm{d}z\mathrm{d}x,\ \mathrm{d}x\mathrm{d}y$，可正可负。关注"穿过曲面的流量"，也就是通量。换侧就变号。</div>
+    </div>
+  </div>
+
+  <div class="formula">
+    <div class="formula-label">两个家族的标准记号</div>
+    $$\text{第一类：}\ \iint_{\Sigma} f(x,y,z)\,\mathrm{d}S
+      \qquad\qquad
+      \text{第二类：}\ \iint_{\Sigma} P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y$$
+  </div>
+
+  <h3>一张表看清区别</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr><th style="width:19%">对比项</th><th style="width:40%">第一类（对面积）</th><th>第二类（对坐标）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">微元含义</td><td>小曲面片的面积 $\Delta S_i$</td><td>小曲面片在坐标面上的<strong>有向投影</strong></td></tr>
+      <tr><td class="k">正负</td><td>恒为正</td><td>可正可负，取决于该侧法向与坐标轴的关系</td></tr>
+      <tr><td class="k">与侧的关系</td><td>无关（无向积分）</td><td>有关：$\displaystyle\iint_{\Sigma^-}=-\iint_{\Sigma}$</td></tr>
+      <tr><td class="k">物理背景</td><td>面密度为 $f$ 的曲面片质量</td><td>流速场 $\boldsymbol v$ 通过曲面的通量</td></tr>
+      <tr><td class="k">被积对象</td><td>数量函数 $f$</td><td>向量场 $\boldsymbol v=(P,Q,R)$</td></tr>
+      <tr><td class="k">主要算法</td><td>投影 + $\mathrm{d}S$ 因子，化为二重积分</td><td>投影定号；或化为第一类；或高斯公式</td></tr>
+      <tr><td class="k">联系</td><td colspan="2" class="c">$\displaystyle\iint_\Sigma P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y=\iint_\Sigma (P\cos\alpha+Q\cos\beta+R\cos\gamma)\,\mathrm{d}S$</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>放进整个积分家族里看</h3>
+  <p>曲面积分不是孤立知识点，它只是"换积分区域"这条主线上的最后一环。把下面这张表记住，做题时就不会用错工具：</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr><th style="width:19%">积分</th><th style="width:26%">积分区域</th><th style="width:24%">微元</th><th>典型物理量</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">定积分</td><td>区间 $[a,b]$</td><td>$\mathrm{d}x$</td><td>细杆的质量、功</td></tr>
+      <tr><td class="k">二重积分</td><td>平面区域 $D$</td><td>$\mathrm{d}x\mathrm{d}y$</td><td>平面薄片的质量</td></tr>
+      <tr><td class="k">三重积分</td><td>空间区域 $\Omega$</td><td>$\mathrm{d}V$</td><td>空间物体的质量</td></tr>
+      <tr><td class="k">第一类曲线</td><td>曲线弧 $L$</td><td>$\mathrm{d}s$</td><td>曲线形构件的质量</td></tr>
+      <tr><td class="k">第二类曲线</td><td>有向曲线弧 $L$</td><td>$\mathrm{d}x,\ \mathrm{d}y$</td><td>变力沿曲线的功、环量</td></tr>
+      <tr><td class="k">第一类曲面</td><td>曲面 $\Sigma$</td><td>$\mathrm{d}S$</td><td>曲面壳的质量、面积</td></tr>
+      <tr><td class="k">第二类曲面</td><td>有向曲面 $\Sigma$</td><td>$\mathrm{d}y\mathrm{d}z,\ \mathrm{d}z\mathrm{d}x,\ \mathrm{d}x\mathrm{d}y$</td><td>穿过曲面的流量（通量）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="warn">
+    <b>先确认考不考</b>
+    曲面积分（第一类、第二类）、高斯公式、斯托克斯公式都是<strong>数学一</strong>的内容；数学二、数学三<strong>不要求</strong>。如果你考数二或数三，这一页可以整页跳过，把时间投给二重积分与曲线积分。
+  </div>
+
+  <div class="tip">
+    <b>整章的骨架只有四句话</b>
+    <ol style="margin:6px 0 0">
+      <li>第一类：投影 + 面积因子，化成二重积分；</li>
+      <li>第二类：投影 + 定号（或合一投影），化成二重积分；</li>
+      <li>闭曲面：用高斯公式化成三重积分，<strong>不行就补面</strong>；</li>
+      <li>空间闭曲线：用斯托克斯公式化成曲面积分，选一张好算的曲面。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 02 ================= -->
+<section class="sec" id="s2">
+  <div class="sec-head"><span class="num">02</span><h2>曲面、法向量与定向</h2></div>
+
+  <h3>曲面的三种给法</h3>
+  <p>拿到一张曲面，先把它翻译成三种形式中的一种，后面所有公式都依赖这个形式：</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr><th style="width:20%">形式</th><th style="width:30%">方程</th><th style="width:28%">法向量</th><th>适用场景</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">显式</td><td>$z=z(x,y)$</td><td>$\boldsymbol n=(-z_x,\,-z_y,\,1)$</td><td>投影到 $xOy$ 面，最常用</td></tr>
+      <tr><td class="k">隐式</td><td>$F(x,y,z)=0$</td><td>$\boldsymbol n=\nabla F=(F_x,F_y,F_z)$</td><td>球面、柱面等对称曲面</td></tr>
+      <tr><td class="k">参数式</td><td>$\boldsymbol r(u,v)=\big(x(u,v),y(u,v),z(u,v)\big)$</td><td>$\boldsymbol n=\boldsymbol r_u\times\boldsymbol r_v$</td><td>柱面、球面、锥面<br>（投影退化时必用）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>把法向量单位化就得到<strong>方向余弦</strong>，它是第二类曲面积分里"定号"的根据：</p>
+  <div class="formula">
+    $$\boldsymbol n^{0}=(\cos\alpha,\ \cos\beta,\ \cos\gamma)
+      =\frac{(F_x,\ F_y,\ F_z)}{\sqrt{F_x^{2}+F_y^{2}+F_z^{2}}}$$
+  </div>
+
+  <div class="warn">
+    <b>显式曲面的法向量容易写反</b>
+    对 $z=z(x,y)$，写成 $\boldsymbol n=(-z_x,-z_y,1)$ 时，第三个分量是 $+1$，对应<strong>上侧</strong>（法向朝 $z$ 轴正向）。需要下侧时整体乘 $-1$，方向余弦三个全部变号，这正是"换侧变号"的来源。
+  </div>
+
+  <h3>什么叫"侧"，为什么要定向</h3>
+  <p>双侧曲面有两个面，选定其中一个面，就等价于在每一点<strong>连续地</strong>指定一个法向。常见叫法有一张对照表：</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:26%">曲面位置</th><th style="width:30%">两侧的叫法</th><th>判断依据</th></tr></thead>
+    <tbody>
+      <tr><td>非封闭曲面（如 $z=z(x,y)$）</td><td>上侧 / 下侧</td><td>法向与 $z$ 轴正向夹角为锐角 → 上侧</td></tr>
+      <tr><td>母线平行于 $z$ 轴的柱面</td><td>外侧 / 内侧</td><td>法向背离 $z$ 轴 → 外侧</td></tr>
+      <tr><td>封闭曲面（球面、立方体表面）</td><td>外侧 / 内侧</td><td>法向指向围成区域的外部 → 外侧，<strong>默认取外侧</strong></td></tr>
+      <tr><td>平面片</td><td>前侧 / 后侧、右侧 / 左侧</td><td>看与 $x$ 轴、$y$ 轴正向的关系</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <b>单侧曲面不能做第二类积分</b>
+    莫比乌斯带只有一个面，绕着走一圈法向会翻回来，无法连续地指定"侧"。所以第二类曲面积分只对<strong>双侧曲面</strong>定义。考试里遇到的都是双侧曲面，但要知道这个前提不是废话。
+  </div>
+
+  <h3>交互：面片倾角、投影与侧</h3>
+  <p>下面这张图里，红色面片 $\Delta S$ 与 $xOy$ 平面的夹角是 $\gamma$，它在 $xOy$ 平面上的投影是 $\Delta S\cdot\cos\gamma$。拖动滑块改变倾角，再点按钮翻转法向，观察第二类微元如何由正变负：</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="t">面片倾角 γ 与有向投影<span>拖动滑块；点击按钮翻转法向</span></div>
+    </div>
+    <svg id="tiltSvg" viewBox="0 0 720 420" role="img" aria-label="曲面片倾角与有向投影演示">
+      <defs>
+        <marker id="mkAxis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#857d6f"></path>
+        </marker>
+        <marker id="mkN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#a8402a"></path>
+        </marker>
+        <marker id="mkNdown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#2a5a74"></path>
+        </marker>
+      </defs>
+      <g id="tiltG"></g>
+    </svg>
+    <div class="demo-ctrl">
+      <label>γ =</label>
+      <input id="gSlider" type="range" min="0" max="55" value="30" step="1" aria-label="面片倾角">
+      <label id="gLabel">30°</label>
+      <button class="btn" id="flipBtn" type="button">翻到另一侧</button>
+    </div>
+    <div class="readout four">
+      <div>倾角 γ<b id="rG">30°</b></div>
+      <div>cos γ<b id="rCos">0.866</b></div>
+      <div>ΔS / Δxy<b id="rRatio">1.155</b></div>
+      <div>有向投影 dxdy<b id="rSign">+0.866 ΔS</b></div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:10px 0 2px">倾角越大，<strong>面片本身越大</strong>（$\Delta S=\Delta xy/\cos\gamma$），但它在 $xOy$ 平面上的投影始终不变。<strong>第一类积分用 $\Delta S$，永远是正的；第二类积分用投影 $\Delta S\cos\gamma$，翻到另一侧就变成负的。</strong>这就是"无向"与"有向"的全部差别。</p>
+  </div>
+</section>
+
+<!-- ================= 03 ================= -->
+<section class="sec" id="s3">
+  <div class="sec-head"><span class="num">03</span><h2>第一类曲面积分：定义与性质</h2></div>
+
+  <h3>定义：分割、近似、求和、取极限</h3>
+  <p>设 $\Sigma$ 是光滑曲面，$f(x,y,z)$ 在 $\Sigma$ 上有界。把 $\Sigma$ 任意分成 $n$ 小块 $\Delta S_i$（$\Delta S_i$ 同时表示该块面积），在第 $i$ 块上任取一点 $(\xi_i,\eta_i,\zeta_i)$，作和式，令各小块直径的最大值 $\lambda\to 0$：</p>
+  <div class="formula">
+    <div class="formula-label">第一类曲面积分（对面积的曲面积分）</div>
+    $$\iint_{\Sigma} f(x,y,z)\,\mathrm{d}S
+      =\lim_{\lambda\to 0}\sum_{i=1}^{n} f(\xi_i,\eta_i,\zeta_i)\,\Delta S_i$$
+  </div>
+  <p>若该极限存在且与分法、取点方式都无关，就称此极限为 $f$ 在 $\Sigma$ 上的第一类曲面积分。<strong>$f$ 在光滑（或分片光滑）曲面上连续时，积分一定存在。</strong></p>
+
+  <h3>物理与几何意义</h3>
+  <ul>
+    <li><strong>质量</strong>：若 $\Sigma$ 是一张曲面壳，面密度为 $\mu(x,y,z)$，则 $M=\iint_\Sigma \mu\,\mathrm{d}S$。</li>
+    <li><strong>面积</strong>：取 $f\equiv 1$，得曲面面积 $A=\iint_\Sigma 1\,\mathrm{d}S$。这是所有曲面面积公式的统一来源。</li>
+    <li><strong>形心</strong>：$\bar x=\dfrac{1}{A}\iint_\Sigma x\,\mathrm{d}S$，$\bar y,\bar z$ 同理。</li>
+    <li><strong>转动惯量</strong>：对 $z$ 轴的转动惯量 $I_z=\iint_\Sigma (x^2+y^2)\mu\,\mathrm{d}S$。</li>
+  </ul>
+
+  <h3>性质</h3>
+  <p>第一类曲面积分的性质与二重积分几乎逐条对应，因为它们本质上是同一种"对区域求和的极限"：</p>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:24%">性质</th><th>表达式</th></tr></thead>
+    <tbody>
+      <tr><td class="k">线性</td><td>$\displaystyle\iint_\Sigma (af+bg)\,\mathrm{d}S=a\iint_\Sigma f\,\mathrm{d}S+b\iint_\Sigma g\,\mathrm{d}S$</td></tr>
+      <tr><td class="k">对曲面可加</td><td>$\Sigma=\Sigma_1\cup\Sigma_2$（除边界外不重叠）时，$\displaystyle\iint_\Sigma=\iint_{\Sigma_1}+\iint_{\Sigma_2}$</td></tr>
+      <tr><td class="k">与侧无关</td><td>$\displaystyle\iint_{\Sigma^-}f\,\mathrm{d}S=\iint_{\Sigma}f\,\mathrm{d}S$（注意与第二类的差别）</td></tr>
+      <tr><td class="k">保号性</td><td>$f\ge 0$ 时 $\displaystyle\iint_\Sigma f\,\mathrm{d}S\ge 0$</td></tr>
+      <tr><td class="k">估值</td><td>$m A\le\displaystyle\iint_\Sigma f\,\mathrm{d}S\le MA$，其中 $m,M$ 是 $f$ 在 $\Sigma$ 上的最小、最大值</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip">
+    <b>一条被反复使用的"代入"特权</b>
+    第一类曲面积分的积分区域<strong>就在曲面上</strong>，所以被积函数里出现的 $x,y,z$ 必然满足曲面方程。凡是能用曲面方程把被积函数化简的，<strong>一定要先化简再积分</strong>。例如在 $\Sigma:x^2+y^2+z^2=a^2$ 上，直接有 $x^2+y^2+z^2=a^2$，$\iint_\Sigma (x^2+y^2+z^2)\,\mathrm{d}S=a^2\iint_\Sigma \mathrm{d}S=4\pi a^4$，一步出结果。
+  </div>
+</section>
+
+<!-- ================= 04 ================= -->
+<section class="sec" id="s4">
+  <div class="sec-head"><span class="num">04</span><h2>第一类曲面积分：怎么算</h2></div>
+
+  <p>核心思路只有一句：<strong>把曲面上的积分，变成投影区域上的二重积分</strong>。中间要付出的代价是一个"面积放大因子"。</p>
+
+  <h3>口诀：一投、二代、三换</h3>
+  <div class="formula">
+    <div class="formula-label">投影到 $xOy$ 面（$\Sigma:\ z=z(x,y)$，在 $D_{xy}$ 上单值且有连续偏导）</div>
+    $$\iint_{\Sigma} f(x,y,z)\,\mathrm{d}S
+      =\iint_{D_{xy}} f\big(x,y,z(x,y)\big)\sqrt{1+z_x^{2}+z_y^{2}}\ \mathrm{d}x\mathrm{d}y$$
+  </div>
+  <ul>
+    <li><strong>一投</strong>：把 $\Sigma$ 投影到 $xOy$ 面，得到平面区域 $D_{xy}$；</li>
+    <li><strong>二代</strong>：把 $z=z(x,y)$ 代入被积函数，曲面上的点全部用 $(x,y)$ 表示；</li>
+    <li><strong>三换</strong>：把 $\mathrm{d}S$ 换成 $\sqrt{1+z_x^2+z_y^2}\,\mathrm{d}x\mathrm{d}y$。</li>
+  </ul>
+
+  <div class="formula blue">
+    <div class="formula-label">另外两个投影方向</div>
+    $$\Sigma:\ x=x(y,z):\quad \mathrm{d}S=\sqrt{1+x_y^{2}+x_z^{2}}\ \mathrm{d}y\mathrm{d}z$$
+    $$\Sigma:\ y=y(z,x):\quad \mathrm{d}S=\sqrt{1+y_z^{2}+y_x^{2}}\ \mathrm{d}z\mathrm{d}x$$
+  </div>
+
+  <div class="warn">
+    <b>投影面选错，整题作废</b>
+    投影的前提是"<strong>单值</strong>"。柱面 $x^2+y^2=R^2$ 投影到 $xOy$ 面只是一条圆周（面积为 0），球面投影到 $xOy$ 面要分成上下两片。判断准则：<strong>哪个方向的投影是"一块区域"而不是"一条线"，就往哪个方向投</strong>。柱面投 $yOz$ 或 $zOx$，球面按上下片拆开。
+  </div>
+
+  <h3>参数式：最通用的公式</h3>
+  <p>当曲面给成 $\boldsymbol r(u,v)$，或者投影方向不好选时，用参数式最省事：</p>
+  <div class="formula">
+    $$\mathrm{d}S=\left|\boldsymbol r_u\times\boldsymbol r_v\right|\,\mathrm{d}u\mathrm{d}v
+      =\sqrt{EG-F^{2}}\ \mathrm{d}u\mathrm{d}v$$
+    $$E=\boldsymbol r_u\cdot\boldsymbol r_u,\qquad F=\boldsymbol r_u\cdot\boldsymbol r_v,\qquad G=\boldsymbol r_v\cdot\boldsymbol r_v$$
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:26%">常用曲面</th><th style="width:38%">参数化</th><th>面积微元 $\mathrm{d}S$</th></tr></thead>
+    <tbody>
+      <tr><td class="k">柱面 $x^2+y^2=R^2$</td><td>$(R\cos\theta,\ R\sin\theta,\ z)$</td><td>$R\,\mathrm{d}\theta\,\mathrm{d}z$</td></tr>
+      <tr><td class="k">球面 $x^2+y^2+z^2=R^2$</td><td>$(R\sin\varphi\cos\theta,\ R\sin\varphi\sin\theta,\ R\cos\varphi)$</td><td>$R^{2}\sin\varphi\ \mathrm{d}\varphi\,\mathrm{d}\theta$</td></tr>
+      <tr><td class="k">锥面 $z=\sqrt{x^2+y^2}$</td><td>$(r\cos\theta,\ r\sin\theta,\ r)$</td><td>$\sqrt{2}\,r\,\mathrm{d}r\,\mathrm{d}\theta$</td></tr>
+      <tr><td class="k">显式 $z=z(x,y)$</td><td>$(x,\ y,\ z(x,y))$</td><td>$\sqrt{1+z_x^2+z_y^2}\ \mathrm{d}x\mathrm{d}y$</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <b>做题时的三条捷径</b>
+    <ul style="margin:6px 0 0">
+      <li><strong>先代入曲面方程</strong>化简被积函数，再算 $\mathrm{d}S$。</li>
+      <li><strong>善用面积与形心</strong>：$\iint_\Sigma z\,\mathrm{d}S=\bar z\cdot A$，上半球面的 $\bar z=\dfrac{a}{2}$，面积 $2\pi a^2$，于是一步得 $\pi a^3$。</li>
+      <li><strong>善用轮换对称</strong>：球面上 $\iint x^2\mathrm{d}S=\iint y^2\mathrm{d}S=\iint z^2\mathrm{d}S=\dfrac13\iint(x^2+y^2+z^2)\mathrm{d}S$。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 05 ================= -->
+<section class="sec" id="s5">
+  <div class="sec-head"><span class="num">05</span><h2>第二类曲面积分：通量</h2></div>
+
+  <h3>从"流量"出发的定义</h3>
+  <p>设稳定流动的不可压缩流体，速度场 $\boldsymbol v=(P,Q,R)$，密度为 1。考虑曲面 $\Sigma$ 上的一小块有向面元 $\boldsymbol n\,\mathrm{d}S$，单位时间内穿过它的流体体积，就是速度在法向上的分量乘面积：$\boldsymbol v\cdot\boldsymbol n\,\mathrm{d}S$。整张曲面的流量就是</p>
+  <div class="formula">
+    $$\Phi=\iint_{\Sigma}\boldsymbol v\cdot\boldsymbol n\,\mathrm{d}S
+      =\iint_{\Sigma}\big(P\cos\alpha+Q\cos\beta+R\cos\gamma\big)\,\mathrm{d}S$$
+  </div>
+  <p>把 $\cos\alpha\,\mathrm{d}S,\ \cos\beta\,\mathrm{d}S,\ \cos\gamma\,\mathrm{d}S$ 分别记为 $\mathrm{d}y\mathrm{d}z,\ \mathrm{d}z\mathrm{d}x,\ \mathrm{d}x\mathrm{d}y$，就得到第二类曲面积分的标准形式：</p>
+  <div class="formula">
+    <div class="formula-label">第二类曲面积分（对坐标的曲面积分）</div>
+    $$\iint_{\Sigma}P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y
+      =\lim_{\lambda\to 0}\sum_{i=1}^{n}\Big[P_i\,(\Delta S_i)_{yz}+Q_i\,(\Delta S_i)_{zx}+R_i\,(\Delta S_i)_{xy}\Big]$$
+  </div>
+  <p>其中 $(\Delta S_i)_{yz}$ 等是<strong>有向投影面积</strong>：投影落在坐标轴正向一侧为正，另一侧为负。</p>
+
+  <div class="warn">
+    <b>$\mathrm{d}y\mathrm{d}z$ 不是两个微分的乘积</b>
+    它是一个整体记号，读作"在 $yOz$ 面上的有向投影面积微元"，等于 $\cos\alpha\,\mathrm{d}S$。千万别把它当 $\mathrm{d}y\cdot\mathrm{d}z$ 去和 $\mathrm{d}S$ 换算，也别把它当成恒正的量——<strong>它会变号，这正是第二类积分与第一类最本质的区别</strong>。
+  </div>
+
+  <h3>基本性质</h3>
+  <ul>
+    <li><strong>线性</strong>：与二重积分类似，对 $P,Q,R$ 分别成立。</li>
+    <li><strong>对曲面可加</strong>：分片光滑的曲面可以拆开分别积分再相加。</li>
+    <li><strong>换侧变号</strong>：$\displaystyle\iint_{\Sigma^-}P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y=-\iint_{\Sigma}P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y$。</li>
+    <li><strong>闭曲面的默认方向</strong>：题目只说"闭曲面 $\Sigma$"而不指定方向时，默认取<strong>外侧</strong>；若明确给内侧，整体加负号。</li>
+  </ul>
+
+  <div class="tip">
+    <b>三种记法的翻译</b>
+    同一个通量有三种写法，做题时要能自由切换：<br>
+    ① 向量形式 $\displaystyle\iint_\Sigma \boldsymbol v\cdot\boldsymbol n\,\mathrm{d}S$；<br>
+    ② 坐标形式 $\displaystyle\iint_\Sigma P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y$；<br>
+    ③ 合一形式 $\displaystyle\iint_\Sigma \boldsymbol v\cdot\big(\boldsymbol r_u\times\boldsymbol r_v\big)\,\mathrm{d}u\mathrm{d}v$。<br>
+    第 ① 种最容易看出物理意义，第 ③ 种在参数曲面下最省事。
+  </div>
+</section>
+
+<!-- ================= 06 ================= -->
+<section class="sec" id="s6">
+  <div class="sec-head"><span class="num">06</span><h2>第二类曲面积分：怎么算</h2></div>
+
+  <p>第二类积分的计算，全部难点集中在同一件事上：<strong>符号</strong>。只要把"侧"翻译成符号，剩下的都是普通二重积分。</p>
+
+  <h3>方法一：逐个投影，分别定号</h3>
+  <p>三个分量各自投影到自己对应的坐标面上，互不干扰：</p>
+  <div class="formula">
+    <div class="formula-label">核心规则：法向量指向哪个坐标轴的正向，该项取正号</div>
+    $$\iint_{\Sigma}R\,\mathrm{d}x\mathrm{d}y=\pm\iint_{D_{xy}}R\big(x,y,z(x,y)\big)\,\mathrm{d}x\mathrm{d}y
+      \qquad\begin{cases}+&\text{上侧（法向与 }z\text{ 轴正向成锐角）}\\[2pt]-&\text{下侧}\end{cases}$$
+    $$\iint_{\Sigma}P\,\mathrm{d}y\mathrm{d}z=\pm\iint_{D_{yz}}P\big(x(y,z),y,z\big)\,\mathrm{d}y\mathrm{d}z
+      \qquad\begin{cases}+&\text{前侧（法向与 }x\text{ 轴正向成锐角）}\\[2pt]-&\text{后侧}\end{cases}$$
+    $$\iint_{\Sigma}Q\,\mathrm{d}z\mathrm{d}x=\pm\iint_{D_{zx}}Q\big(x,y(z,x),z\big)\,\mathrm{d}z\mathrm{d}x
+      \qquad\begin{cases}+&\text{右侧（法向与 }y\text{ 轴正向成锐角）}\\[2pt]-&\text{左侧}\end{cases}$$
+  </div>
+  <p>注意投影区域 $D_{xy}$ 等<strong>永远取正的面积区域</strong>，符号完全由"侧"决定，不要指望投影自带符号。</p>
+
+  <h3>方法二：合一投影（推荐）</h3>
+  <p>若 $\Sigma$ 是显式曲面 $z=z(x,y)$，三个分量可以在同一次二重积分里算完，条件是<strong>只投一次 $xOy$ 面</strong>：</p>
+  <div class="formula">
+    <div class="formula-label">合一投影公式（上侧取 $+$，下侧取 $-$）</div>
+    $$\iint_{\Sigma}P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y
+      =\pm\iint_{D_{xy}}\Big[-P\,z_x-Q\,z_y+R\Big]\,\mathrm{d}x\mathrm{d}y$$
+  </div>
+  <p>它的来源就是 $\mathrm{d}y\mathrm{d}z=-z_x\,\mathrm{d}x\mathrm{d}y$、$\mathrm{d}z\mathrm{d}x=-z_y\,\mathrm{d}x\mathrm{d}y$，本质是两类积分关系的代数化。<strong>只要曲面能写成 $z=z(x,y)$，优先用这个公式</strong>，比投三次省一半时间。</p>
+
+  <h3>方法三：化为第一类</h3>
+  <div class="formula">
+    $$\iint_{\Sigma}P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y
+      =\iint_{\Sigma}\big(P\cos\alpha+Q\cos\beta+R\cos\gamma\big)\,\mathrm{d}S$$
+  </div>
+  <p>当曲面是球面、平面等"法向很好写"的曲面时，这条路最漂亮。例如 $\Sigma$ 是球面 $x^2+y^2+z^2=a^2$ 外侧，则 $\cos\alpha=\dfrac{x}{a},\cos\beta=\dfrac{y}{a},\cos\gamma=\dfrac{z}{a}$，代入即可把第二类直接变成第一类。</p>
+
+  <h3>方法四：闭曲面 → 高斯公式</h3>
+  <p>若 $\Sigma$ 是闭曲面（或补一块能变闭），直接跳到第 08 节。这是考场上最常用的路，因为三重积分通常比曲面积分好算。</p>
+
+  <div class="note">
+    <b>选择顺序（考场版）</b>
+    <ol style="margin:6px 0 0">
+      <li>闭曲面？→ 高斯公式。</li>
+      <li>显式 $z=z(x,y)$？→ 合一投影。</li>
+      <li>球面、平面，法向简单？→ 化为第一类（方向余弦）。</li>
+      <li>柱面、锥面，投影退化？→ 参数式。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 07 ================= -->
+<section class="sec" id="s7">
+  <div class="sec-head"><span class="num">07</span><h2>两类积分的桥：方向余弦</h2></div>
+
+  <p>两类曲面积分不是两个世界，它们之间只差一组方向余弦。这条关系是整个专题的枢纽：</p>
+
+  <div class="formula">
+    <div class="formula-label">两类曲面积分的关系</div>
+    $$\iint_{\Sigma}P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y
+      =\iint_{\Sigma}\big(P\cos\alpha+Q\cos\beta+R\cos\gamma\big)\,\mathrm{d}S$$
+    <p style="font-size:13px;color:var(--muted);margin:8px 0 0">其中 $(\cos\alpha,\cos\beta,\cos\gamma)$ 是与所取侧一致的<strong>单位</strong>法向量的方向余弦。</p>
+  </div>
+
+  <h3>显式曲面上的具体形式</h3>
+  <p>对 $\Sigma:z=z(x,y)$ 取上侧，法向量 $(-z_x,-z_y,1)$，记 $k=\sqrt{1+z_x^2+z_y^2}$，则</p>
+  <div class="formula">
+    $$\cos\alpha=\frac{-z_x}{k},\qquad \cos\beta=\frac{-z_y}{k},\qquad \cos\gamma=\frac{1}{k},\qquad \mathrm{d}S=k\,\mathrm{d}x\mathrm{d}y$$
+  </div>
+  <p>两边相乘，立刻得到三条换算关系，这是所有"定号"规则的源头：</p>
+  <div class="formula">
+    <div class="formula-label">有向投影与面积微元的关系（上侧）</div>
+    $$\mathrm{d}y\mathrm{d}z=\cos\alpha\,\mathrm{d}S=-z_x\,\mathrm{d}x\mathrm{d}y,\qquad
+      \mathrm{d}z\mathrm{d}x=\cos\beta\,\mathrm{d}S=-z_y\,\mathrm{d}x\mathrm{d}y,\qquad
+      \mathrm{d}x\mathrm{d}y=\cos\gamma\,\mathrm{d}S$$
+  </div>
+  <p>取<strong>下侧</strong>时三个方向余弦全部变号，于是三项同时变号——这就是"换侧变号"的几何解释。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:30%">量</th><th style="width:26%">含义</th><th>符号特征</th></tr></thead>
+    <tbody>
+      <tr><td class="k">$\mathrm{d}S$</td><td>面积微元</td><td>恒正，无向</td></tr>
+      <tr><td class="k">$\cos\gamma\,\mathrm{d}S=\mathrm{d}x\mathrm{d}y$</td><td>在 $xOy$ 面上的有向投影</td><td>上侧为正，下侧为负</td></tr>
+      <tr><td class="k">$\cos\alpha\,\mathrm{d}S=\mathrm{d}y\mathrm{d}z$</td><td>在 $yOz$ 面上的有向投影</td><td>前侧为正，后侧为负</td></tr>
+      <tr><td class="k">$\cos\beta\,\mathrm{d}S=\mathrm{d}z\mathrm{d}x$</td><td>在 $zOx$ 面上的有向投影</td><td>右侧为正，左侧为负</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="warn">
+    <b>一个高频陷阱</b>
+    第一类积分里把 $\Sigma$ 的方程代入被积函数是"白送"的便宜；但<strong>第二类积分化成第一类时，方向余弦里已经含了曲面方程的导数</strong>，代入后要重新检查是否还能化简，别一边代 $z=z(x,y)$ 一边又留着 $\cos\gamma$ 的复杂表达式，最后算成两遍。
+  </div>
+</section>
+
+<!-- ================= 08 ================= -->
+<section class="sec" id="s8">
+  <div class="sec-head"><span class="num">08</span><h2>高斯公式</h2></div>
+
+  <p>高斯公式是曲面积分这一章的"总开关"：它把<strong>闭曲面上的第二类曲面积分</strong>换成<strong>围成区域上的三重积分</strong>。绝大多数计算题的突破口都在这里。</p>
+
+  <div class="formula">
+    <div class="formula-label">高斯公式（散度定理）</div>
+    <p style="font-size:13.5px;color:var(--ink2);margin:4px 0 10px">设空间闭区域 $\Omega$ 由分片光滑的闭曲面 $\Sigma$ 围成，函数 $P,Q,R$ 在 $\Omega$ 上具有一阶连续偏导数，$\Sigma$ 取<strong>外侧</strong>，则</p>
+    $$\iint_{\Sigma}P\,\mathrm{d}y\mathrm{d}z+Q\,\mathrm{d}z\mathrm{d}x+R\,\mathrm{d}x\mathrm{d}y
+      =\iiint_{\Omega}\left(\frac{\partial P}{\partial x}+\frac{\partial Q}{\partial y}+\frac{\partial R}{\partial z}\right)\mathrm{d}V$$
+  </div>
+
+  <div class="formula blue">
+    <div class="formula-label">向量形式：通量 = 散度的体积分</div>
+    $$\iint_{\Sigma}\boldsymbol v\cdot\boldsymbol n\,\mathrm{d}S=\iiint_{\Omega}\operatorname{div}\boldsymbol v\ \mathrm{d}V,
+      \qquad \operatorname{div}\boldsymbol v=\frac{\partial P}{\partial x}+\frac{\partial Q}{\partial y}+\frac{\partial R}{\partial z}$$
+  </div>
+
+  <div class="demo" style="padding-bottom:18px">
+    <div class="demo-head">
+      <div class="t">几何图像<span>场在区域内"发散"多少，边界上就流出多少</span></div>
+    </div>
+    <svg viewBox="0 0 720 250" role="img" aria-label="高斯公式示意图">
+      <defs>
+        <marker id="mkOut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#a8402a"></path>
+        </marker>
+      </defs>
+      <ellipse cx="252" cy="126" rx="146" ry="92" fill="#f7f1e4" stroke="#a8402a" stroke-width="1.8"></ellipse>
+      <g stroke="#a8402a" stroke-width="1.6" fill="none" marker-end="url(#mkOut)" opacity="0.85">
+        <line x1="252" y1="34" x2="252" y2="6"></line>
+        <line x1="355" y1="61" x2="388" y2="33"></line>
+        <line x1="355" y1="191" x2="388" y2="219"></line>
+        <line x1="149" y1="61" x2="116" y2="33"></line>
+        <line x1="149" y1="191" x2="116" y2="219"></line>
+      </g>
+      <text x="252" y="118" text-anchor="middle" font-size="44" fill="#c9bfab" font-family="Georgia,serif">Ω</text>
+      <text x="252" y="152" text-anchor="middle" font-size="13.5" fill="#857d6f">内部：∭ div v dV</text>
+      <text x="252" y="240" text-anchor="middle" font-size="12.5" fill="#a8402a" font-weight="600">Σ 取外侧：∬ v·n dS</text>
+      <g font-size="13" fill="#3f3b34">
+        <text x="470" y="86" font-weight="600">三个前提，缺一不可</text>
+        <text x="470" y="112">① 曲面必须封闭（无洞、无开口）</text>
+        <text x="470" y="136">② 方向必须是外侧</text>
+        <text x="470" y="160">③ P、Q、R 在 Ω 内一阶偏导连续</text>
+        <text x="470" y="190" fill="#a8402a" font-size="12.5">任一条不满足 → 补面 / 变号 / 挖洞</text>
+      </g>
+    </svg>
+  </div>
+
+  <h3>三条使用前的检查清单</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:22%">条件</th><th style="width:38%">不满足时怎么办</th><th>典型情形</th></tr></thead>
+    <tbody>
+      <tr><td class="k">① 闭曲面</td><td>补一块（或几块）简单的曲面使它封闭，再减去补面上的积分</td><td>上半球面、圆锥侧面、开口柱面</td></tr>
+      <tr><td class="k">② 外侧</td><td>若题目给的是内侧，用高斯公式后整体添负号</td><td>题中明说"取内侧"</td></tr>
+      <tr><td class="k">③ 一阶偏导连续</td><td>挖去奇点所在的小球，在剩余区域上用公式</td><td>被积函数含 $\dfrac{(x,y,z)}{(x^2+y^2+z^2)^{3/2}}$</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>怎么用：两种方向</h3>
+  <ul>
+    <li><strong>正向（最常用）</strong>：曲面积分 → 三重积分。闭曲面上的通量往往逐项难算，而散度常常是常数（如 $\operatorname{div}\boldsymbol v=3$），三重积分一步出结果。</li>
+    <li><strong>逆向（证明题爱用）</strong>：三重积分 → 曲面积分。例如要证 $\displaystyle\iiint_\Omega \Delta u\,\mathrm{d}V=\iint_{\partial\Omega}\frac{\partial u}{\partial n}\,\mathrm{d}S$，取 $\boldsymbol v=\nabla u$ 即可。</li>
+  </ul>
+
+  <div class="note">
+    <b>无源场：散度为 0 就意味着通量为 0</b>
+    若 $\operatorname{div}\boldsymbol v=0$ 且 $\Sigma$ 是闭曲面（外侧），则 $\displaystyle\iint_\Sigma \boldsymbol v\cdot\boldsymbol n\,\mathrm{d}S=0$。例如 $\boldsymbol v=(-y,\ x,\ 0)$，$\operatorname{div}\boldsymbol v=0$，通过任何闭曲面的通量都是 0。这类结论在选择题里出现频率很高。
+  </div>
+</section>
+
+<!-- ================= 09 ================= -->
+<section class="sec" id="s9">
+  <div class="sec-head"><span class="num">09</span><h2>补面与奇点：高斯公式的两个补丁</h2></div>
+
+  <h3>补面法：三步走</h3>
+  <p>题目给的曲面常常是"开口"的（上半球面、圆锥侧面、圆柱侧面），这时要人为补一块把口封住。</p>
+
+  <div class="flow">
+    <div class="flow-item">
+      <div class="dot">1</div>
+      <h4>补一块简单的曲面 $\Sigma_1$</h4>
+      <p>通常补坐标平面上的圆盘或矩形，例如 $z=0$ 上的圆盘 $x^2+y^2\le a^2$、$x=0$ 上的矩形。要求：补完后 $\Sigma+\Sigma_1$ 恰好围成一个闭区域，且 $\Sigma_1$ 上的积分好算（常常直接为 0）。</p>
+    </div>
+    <div class="flow-item">
+      <div class="dot">2</div>
+      <h4>对闭曲面用高斯公式</h4>
+      <p>注意此时 $\Sigma+\Sigma_1$ 必须取<strong>围成区域的外侧</strong>。这意味着补面 $\Sigma_1$ 的方向常常与题目给 $\Sigma$ 的方向"看起来相反"——因为它是区域的另一侧边界。</p>
+    </div>
+    <div class="flow-item">
+      <div class="dot">3</div>
+      <h4>把补面的贡献减掉</h4>
+      <p>$\displaystyle\iint_{\Sigma}=\iiint_{\Omega}-\iint_{\Sigma_1}$，两个积分都用上面统一确定的方向。补面上的积分往往因为该面上某个坐标恒定而大幅简化。</p>
+    </div>
+  </div>
+
+  <div class="warn">
+    <b>补面的方向是最容易翻车的地方</b>
+    判断标准只有一个：<strong>看这块面是不是围成区域的边界，法向要指向区域外部</strong>。例如 $\Sigma$ 是上半球面取上侧（法向朝上），补的底面 $z=0$ 位于区域下方，其外法向必须<strong>朝下</strong>，即取<strong>下侧</strong>。若顺手写成上侧，整题差一个符号，全错。
+  </div>
+
+  <h3>奇点：挖一个小球</h3>
+  <p>若 $P,Q,R$ 在 $\Omega$ 内某点 $P_0$ 处无定义（分母含 $x^2+y^2+z^2$ 的场最典型），高斯公式的条件③不满足，不能直接用。办法是<strong>把奇点挖掉</strong>：</p>
+  <div class="formula">
+    <p style="font-size:13.5px;color:var(--ink2);margin:4px 0 10px">以 $P_0$ 为中心作半径 $\varepsilon$ 的小球面 $\Sigma_\varepsilon$（足够小，完全落在 $\Omega$ 内），在 $\Omega$ 挖去小球后的区域 $\Omega_\varepsilon$ 上用高斯公式，$\Sigma_\varepsilon$ 取<strong>指向球心的内侧</strong>（对 $\Omega_\varepsilon$ 而言是外法向）：</p>
+    $$\iint_{\Sigma}+\iint_{\Sigma_\varepsilon^{-}}=\iiint_{\Omega_\varepsilon}\operatorname{div}\boldsymbol v\,\mathrm{d}V
+      \ \Longrightarrow\ \iint_{\Sigma}=\iint_{\Sigma_\varepsilon^{+}}+\iiint_{\Omega_\varepsilon}\operatorname{div}\boldsymbol v\,\mathrm{d}V$$
+  </div>
+  <p>若 $\operatorname{div}\boldsymbol v\equiv 0$，则<strong>通量完全由小球的贡献决定，与外侧曲面 $\Sigma$ 的形状无关</strong>——这是"只数奇点个数"的由来。</p>
+
+  <div class="formula">
+    <div class="formula-label">背下来的经典结果（立体角 4π）</div>
+    $$\boldsymbol v=\frac{(x,y,z)}{\left(x^{2}+y^{2}+z^{2}\right)^{3/2}},\qquad
+      \iint_{\Sigma}\boldsymbol v\cdot\boldsymbol n\,\mathrm{d}S=4\pi$$
+    <p style="font-size:13px;color:var(--muted);margin:8px 0 0">只要 $\Sigma$ 是包围原点的任意闭曲面并取外侧。推导只需在小球面 $x^2+y^2+z^2=\varepsilon^2$ 上算：$\boldsymbol v\cdot\boldsymbol n=\dfrac{1}{\varepsilon^{2}}$，再乘面积 $4\pi\varepsilon^{2}$。</p>
+  </div>
+
+  <div class="tip">
+    <b>判断"要不要挖洞"的一秒钟办法</b>
+    看被积函数的<strong>分母</strong>。分母在区域内某点为零且不可约去 → 有奇点 → 挖洞。分母恒正或区域内无零点 → 放心用高斯公式。另外，若奇点恰好落在曲面上（而不是内部），那属于"广义积分"，要单独讨论，考研中较少出现。
+  </div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="sec" id="s10">
+  <div class="sec-head"><span class="num">10</span><h2>斯托克斯公式</h2></div>
+
+  <p>高斯公式解决"闭曲面 ↔ 三重积分"，斯托克斯公式解决"空间闭曲线 ↔ 曲面积分"。它是格林公式在空间中的推广，也是第二类曲线积分最有力的化简工具。</p>
+
+  <div class="formula">
+    <div class="formula-label">斯托克斯公式</div>
+    <p style="font-size:13.5px;color:var(--ink2);margin:4px 0 10px">设 $\Gamma$ 是分段光滑的有向闭曲线，$\Sigma$ 是以 $\Gamma$ 为边界的分片光滑有向曲面，$\Gamma$ 的方向与 $\Sigma$ 的法向量符合<strong>右手法则</strong>，$P,Q,R$ 在包含 $\Sigma$ 的空间区域内有一阶连续偏导数，则</p>
+    $$\oint_{\Gamma}P\,\mathrm{d}x+Q\,\mathrm{d}y+R\,\mathrm{d}z
+      =\iint_{\Sigma}
+      \begin{vmatrix}
+      \mathrm{d}y\mathrm{d}z & \mathrm{d}z\mathrm{d}x & \mathrm{d}x\mathrm{d}y\\[4pt]
+      \dfrac{\partial}{\partial x} & \dfrac{\partial}{\partial y} & \dfrac{\partial}{\partial z}\\[6pt]
+      P & Q & R
+      \end{vmatrix}$$
+  </div>
+
+  <p>把行列式按第一行展开，得到便于计算的形式：</p>
+  <div class="formula">
+    $$\oint_{\Gamma}P\,\mathrm{d}x+Q\,\mathrm{d}y+R\,\mathrm{d}z
+      =\iint_{\Sigma}\Big(R_y-Q_z\Big)\mathrm{d}y\mathrm{d}z+\Big(P_z-R_x\Big)\mathrm{d}z\mathrm{d}x+\Big(Q_x-P_y\Big)\mathrm{d}x\mathrm{d}y$$
+  </div>
+
+  <div class="formula blue">
+    <div class="formula-label">向量形式：环量 = 旋度的通量</div>
+    $$\oint_{\Gamma}\boldsymbol v\cdot\mathrm{d}\boldsymbol r=\iint_{\Sigma}\big(\nabla\times\boldsymbol v\big)\cdot\boldsymbol n\,\mathrm{d}S$$
+  </div>
+
+  <div class="demo" style="padding-bottom:18px">
+    <div class="demo-head">
+      <div class="t">方向怎么定：右手法则<span>四指沿 Γ 弯曲，拇指指向法向量 n</span></div>
+    </div>
+    <svg viewBox="0 0 720 230" role="img" aria-label="斯托克斯公式方向示意">
+      <defs>
+        <marker id="mkCurve" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#2a5a74"></path>
+        </marker>
+        <marker id="mkNorm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#a8402a"></path>
+        </marker>
+      </defs>
+      <path d="M150,150 L372,196 L570,140 L342,96 Z" fill="#f4eee1" stroke="#c9bfab" stroke-width="1.4"></path>
+      <path d="M150,150 L372,196 L570,140 L342,96 Z" fill="none" stroke="#2a5a74" stroke-width="2.2"
+            marker-mid="url(#mkCurve)"></path>
+      <line x1="360" y1="146" x2="360" y2="52" stroke="#a8402a" stroke-width="2" marker-end="url(#mkNorm)"></line>
+      <ellipse cx="360" cy="146" rx="9" ry="4.5" fill="none" stroke="#a8402a" stroke-width="1.4"></ellipse>
+      <text x="374" y="60" font-size="15" fill="#a8402a" font-family="Georgia,serif">n</text>
+      <text x="360" y="140" text-anchor="middle" font-size="14" fill="#857d6f">Σ</text>
+      <text x="268" y="216" font-size="13" fill="#2a5a74" font-weight="600">Γ（有向边界）</text>
+      <text x="600" y="86" font-size="13" fill="#3f3b34">Σ 可以任选</text>
+      <text x="600" y="108" font-size="12.5" fill="#857d6f">只要边界是 Γ，</text>
+      <text x="600" y="128" font-size="12.5" fill="#857d6f">通常取平面最省事</text>
+    </svg>
+  </div>
+
+  <h3>三个使用要点</h3>
+  <ul>
+    <li><strong>$\Sigma$ 可以任选</strong>。只要边界是 $\Gamma$，平面、球面帽、锥面都行。选<strong>平面</strong>时法向量是常向量，面积就是平面区域的面积，计算最省力。</li>
+    <li><strong>方向必须配套</strong>。先用右手法则确定 $\Gamma$ 与 $\boldsymbol n$ 的相对关系，一旦 $\boldsymbol n$ 选定，$\Gamma$ 的方向就唯一确定；或者反过来，由 $\Gamma$ 的方向定出 $\boldsymbol n$ 的指向。</li>
+    <li><strong>平面退化即格林公式</strong>。当 $\Sigma$ 是 $xOy$ 平面上的区域、$\boldsymbol n=(0,0,1)$ 时，公式退化为 $\oint_L P\mathrm{d}x+Q\mathrm{d}y=\iint_D (Q_x-P_y)\mathrm{d}x\mathrm{d}y$，正是格林公式。</li>
+  </ul>
+
+  <div class="warn">
+    <b>符号错误的唯一来源</b>
+    斯托克斯公式本身不会算错，错的全在方向上。做题时一定<strong>先画出 $\Gamma$ 的走向与 $\boldsymbol n$ 的指向，确认右手法则</strong>，再动笔。若把 $\Gamma$ 的方向搞反，结果就差一个负号，而这类题通常只给一个答案，等于零分。
+  </div>
+</section>
+
+<!-- ================= 11 ================= -->
+<section class="sec" id="s11">
+  <div class="sec-head"><span class="num">11</span><h2>对称性与速算</h2></div>
+
+  <p>曲面积分的计算量通常很大，而考场上真正拉开差距的是"能不能少算"。以下五条是必须条件反射的简化手段。</p>
+
+  <h3>① 第一类的奇偶性</h3>
+  <p>设 $\Sigma$ 关于 $xOy$ 面对称，$\Sigma_1$ 为其 $z\ge 0$ 的部分，则</p>
+  <div class="formula">
+    $$\begin{cases}
+      f(x,y,-z)=-f(x,y,z)\ (\text{对 }z\text{ 为奇}) & \Longrightarrow\ \displaystyle\iint_{\Sigma}f\,\mathrm{d}S=0\\[10pt]
+      f(x,y,-z)=\ \ f(x,y,z)\ (\text{对 }z\text{ 为偶}) & \Longrightarrow\ \displaystyle\iint_{\Sigma}f\,\mathrm{d}S=2\iint_{\Sigma_1}f\,\mathrm{d}S
+    \end{cases}$$
+  </div>
+  <p>对 $yOz$、$zOx$ 面对称时同理，只需把变量换成 $x$ 或 $y$。</p>
+
+  <h3>② 第二类的奇偶性：多带一个符号</h3>
+  <p>这里最容易照搬第一条而出错。设 $\Sigma$ 关于 $xOy$ 面对称，且取<strong>统一的一侧</strong>（上半部分上侧、下半部分下侧），则对 $\mathrm{d}x\mathrm{d}y$ 项有</p>
+  <div class="formula">
+    $$\begin{cases}
+      R(x,y,-z)=\ \ R(x,y,z)\ (\text{对 }z\text{ 为偶}) & \Longrightarrow\ \displaystyle\iint_{\Sigma}R\,\mathrm{d}x\mathrm{d}y=0\\[10pt]
+      R(x,y,-z)=-R(x,y,z)\ (\text{对 }z\text{ 为奇}) & \Longrightarrow\ \displaystyle\iint_{\Sigma}R\,\mathrm{d}x\mathrm{d}y=2\iint_{\Sigma_1}R\,\mathrm{d}x\mathrm{d}y
+    \end{cases}$$
+  </div>
+  <p>结论与第一条<strong>正好相反</strong>。原因很简单：上下两片的法向相反，有向投影自带一个负号，于是"偶函数"反而抵消。</p>
+
+  <h3>③ 轮换对称性</h3>
+  <p>若 $\Sigma$ 在 $x,y,z$ 互换下不变（球面 $x^2+y^2+z^2=a^2$、平面 $x+y+z=c$、立方体表面等），则</p>
+  <div class="formula">
+    $$\iint_{\Sigma}x^{2}\,\mathrm{d}S=\iint_{\Sigma}y^{2}\,\mathrm{d}S=\iint_{\Sigma}z^{2}\,\mathrm{d}S
+      =\frac{1}{3}\iint_{\Sigma}\left(x^{2}+y^{2}+z^{2}\right)\mathrm{d}S$$
+  </div>
+  <p>凡是遇到 $\iint_\Sigma (ax^2+by^2+cz^2)\,\mathrm{d}S$ 这种形式，都可以一步压缩成 $\dfrac{a+b+c}{3}\iint_\Sigma (x^2+y^2+z^2)\,\mathrm{d}S$。</p>
+
+  <h3>④ 用面积与形心</h3>
+  <div class="formula">
+    $$\iint_{\Sigma}z\,\mathrm{d}S=\bar z\cdot A,\qquad
+      \text{上半球面}\ \bar z=\frac{a}{2},\ A=2\pi a^{2}\ \Longrightarrow\ \iint_{\Sigma}z\,\mathrm{d}S=\pi a^{3}$$
+  </div>
+
+  <h3>⑤ 平面上的"和式替换"</h3>
+  <p>若 $\Sigma$ 位于平面 $x+y+z=c$ 上，则因为曲面上的点恒满足该方程，可以把被积函数里的 $z$ 换成 $c-x-y$，或者反过来把 $x+y$ 换成 $c-z$。配合轮换对称，常能直接把积分变成 $\displaystyle\frac{c}{3}\iint_\Sigma \mathrm{d}S=\frac{cA}{3}$。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:34%">曲面</th><th style="width:26%">面积 $A$</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td class="k">球面 $x^2+y^2+z^2=a^2$</td><td>$4\pi a^2$</td><td>上半球面为 $2\pi a^2$</td></tr>
+      <tr><td class="k">柱面 $x^2+y^2=R^2,\ 0\le z\le h$</td><td>$2\pi Rh$</td><td>侧面积</td></tr>
+      <tr><td class="k">锥面 $z=\sqrt{x^2+y^2},\ z\le h$</td><td>$\sqrt{2}\,\pi h^2$</td><td>半顶角 $45^\circ$</td></tr>
+      <tr><td class="k">平面片 $x+y+z=c$ 在第一挂限</td><td>$\dfrac{\sqrt3}{2}c^{2}$</td><td>等边三角形</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ================= 12 ================= -->
+<section class="sec" id="s12">
+  <div class="sec-head"><span class="num">12</span><h2>经典例题</h2></div>
+
+  <p>下面七题覆盖了本章的全部主流题型。建议先自己动笔，再展开解析对照<strong>思路</strong>而不是只看答案。</p>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 1</span><span class="lv">第一类 · 轮换对称 · 基础</span></div>
+    <p>设 $\Sigma$ 为球面 $x^2+y^2+z^2=a^2$，求 $\displaystyle\iint_{\Sigma}\left(x^{2}+2y^{2}+3z^{2}\right)\mathrm{d}S$。</p>
+    <details>
+      <summary>解析</summary>
+      <div class="body">
+        <p>由轮换对称性，$\displaystyle\iint_\Sigma x^2\mathrm{d}S=\iint_\Sigma y^2\mathrm{d}S=\iint_\Sigma z^2\mathrm{d}S=\frac13\iint_\Sigma (x^2+y^2+z^2)\mathrm{d}S$。</p>
+        <p>而曲面上 $x^2+y^2+z^2=a^2$，故 $\displaystyle\iint_\Sigma (x^2+y^2+z^2)\mathrm{d}S=a^2\cdot 4\pi a^2=4\pi a^4$，每一项都是 $\frac{4\pi a^4}{3}$。</p>
+        <p>所以原式 $=(1+2+3)\cdot\dfrac{4\pi a^{4}}{3}=8\pi a^{4}$。</p>
+        <p style="color:var(--muted);font-size:14px">要点：先代入曲面方程，再用轮换对称，全程不碰 $\mathrm{d}S$ 的具体表达式。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 2</span><span class="lv">第一类 · 柱面参数化 · 基础</span></div>
+    <p>设 $\Sigma$ 为圆柱面 $x^2+y^2=R^2\ (0\le z\le h)$，求 $\displaystyle\iint_{\Sigma}\left(x^{2}+y^{2}\right)\mathrm{d}S$。</p>
+    <details>
+      <summary>解析</summary>
+      <div class="body">
+        <p>柱面投影到 $xOy$ 面会退化成一条圆周，<strong>不能投向 $xOy$</strong>，改用参数式：</p>
+        <p>$$\boldsymbol r(\theta,z)=(R\cos\theta,\ R\sin\theta,\ z),\qquad 0\le\theta\le 2\pi,\ 0\le z\le h$$</p>
+        <p>$\left|\boldsymbol r_\theta\times\boldsymbol r_z\right|=R$，故 $\mathrm{d}S=R\,\mathrm{d}\theta\,\mathrm{d}z$。曲面上 $x^2+y^2=R^2$，于是</p>
+        <p>$$\iint_\Sigma (x^2+y^2)\,\mathrm{d}S=R^{2}\int_0^{2\pi}\mathrm{d}\theta\int_0^{h}R\,\mathrm{d}z
+          =R^{2}\cdot 2\pi\cdot Rh=2\pi R^{3}h$$</p>
+        <p style="color:var(--muted);font-size:14px">要点：柱面、锥面这类"母线平行于 $z$ 轴"的曲面，一律用参数式或投到 $yOz$、$zOx$ 面。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag">例 3</span><span class="lv">第二类 · 直接投影定号 · 基础</span></div>
+    <p>设 $\Sigma$ 为抛物面 $z=x^2+y^2$ 被 $z=1$ 截下的部分，取上侧，求 $\displaystyle\iint_{\Sigma}z\,\mathrm{d}x\mathrm{d}y$。</p>
+    <details>
+      <summary>解析</summary>
+      <div class="body">
+        <p>投影区域 $D_{xy}:x^2+y^2\le 1$（因为 $z\le 1$）。上侧法向与 $z$ 轴正向成锐角，$\mathrm{d}x\mathrm{d}y$ 取正号：</p>
+        <p>$$\iint_\Sigma z\,\mathrm{d}x\mathrm{d}y=+\iint_{D_{xy}}\left(x^{2}+y^{2}\right)\mathrm{d}x\mathrm{d}y
+          =\int_0^{2\pi}\mathrm{d}\theta\int_0^{1}r^{2}\cdot r\,\mathrm{d}r=\frac{\pi}{2}$$</p>
+        <p style="color:var(--muted);font-size:14px">要点：$\mathrm{d}x\mathrm{d}y$ 项<strong>不需要</strong>面积因子，直接把 $z=z(x,y)$ 代入即可，这一步比第一类简单得多。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag b">例 4</span><span class="lv">第二类 · 合一投影 · 综合</span></div>
+    <p>设 $\Sigma$ 为上半球面 $z=\sqrt{a^2-x^2-y^2}$，取上侧，求 $\displaystyle\iint_{\Sigma}x\,\mathrm{d}y\mathrm{d}z+y\,\mathrm{d}z\mathrm{d}x+z\,\mathrm{d}x\mathrm{d}y$。</p>
+    <details>
+      <summary>解析</summary>
+      <div class="body">
+        <p><strong>法一：合一投影。</strong>由 $z=\sqrt{a^2-x^2-y^2}$ 得 $z_x=-\dfrac{x}{z},\ z_y=-\dfrac{y}{z}$，上侧取正号：</p>
+        <p>$$\iint_\Sigma=\iint_{D}\left[-x\left(-\frac{x}{z}\right)-y\left(-\frac{y}{z}\right)+z\right]\mathrm{d}x\mathrm{d}y
+          =\iint_{D}\left[\frac{x^{2}+y^{2}}{z}+z\right]\mathrm{d}x\mathrm{d}y$$</p>
+        <p>括号内通分：$\dfrac{r^{2}+z^{2}}{z}=\dfrac{r^{2}+(a^{2}-r^{2})}{z}=\dfrac{a^{2}}{z}$。用极坐标，$z=\sqrt{a^2-r^2}$：</p>
+        <p>$$\iint_\Sigma=a^{2}\int_0^{2\pi}\mathrm{d}\theta\int_0^{a}\frac{r\,\mathrm{d}r}{\sqrt{a^{2}-r^{2}}}
+          =a^{2}\cdot 2\pi\cdot\Big[-\sqrt{a^{2}-r^{2}}\Big]_0^{a}=2\pi a^{3}$$</p>
+        <p><strong>法二：化为第一类（更快）。</strong>$\boldsymbol v=(x,y,z)$，球面上外法向 $\boldsymbol n=\dfrac{(x,y,z)}{a}$，故 $\boldsymbol v\cdot\boldsymbol n=a$，而面积为 $2\pi a^2$，立即得 $a\cdot 2\pi a^2=2\pi a^3$。</p>
+        <p style="color:var(--muted);font-size:14px">要点：法二只用"法向 + 面积"两件事，是球面题的标准秒杀路径。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag b">例 5</span><span class="lv">高斯公式 + 补面 · 综合</span></div>
+    <p>设 $\Sigma$ 为上半球面 $z=\sqrt{a^2-x^2-y^2}$，取上侧，用高斯公式求同一积分 $\displaystyle\iint_{\Sigma}x\,\mathrm{d}y\mathrm{d}z+y\,\mathrm{d}z\mathrm{d}x+z\,\mathrm{d}x\mathrm{d}y$。</p>
+    <details>
+      <summary>解析</summary>
+      <div class="body">
+        <p>补上底面 $\Sigma_1:z=0,\ x^2+y^2\le a^2$。上半球体的外法向在底面处<strong>朝下</strong>，所以 $\Sigma_1$ 取<strong>下侧</strong>。此时 $\Sigma+\Sigma_1$ 围成上半球体 $\Omega$，取外侧。</p>
+        <p>散度 $\operatorname{div}\boldsymbol v=1+1+1=3$，于是</p>
+        <p>$$\iint_{\Sigma+\Sigma_1}3\,\mathrm{d}V=3\cdot\frac{2}{3}\pi a^{3}=2\pi a^{3}$$</p>
+        <p>再算补面：$\Sigma_1$ 上 $z=0$，故 $\mathrm{d}z=0$，只剩 $\displaystyle\iint_{\Sigma_1}z\,\mathrm{d}x\mathrm{d}y=0$（被积函数为 0）。</p>
+        <p>所以 $\displaystyle\iint_\Sigma=2\pi a^3-0=2\pi a^3$，与例 4 一致。</p>
+        <p style="color:var(--muted);font-size:14px">要点：补面的侧必须按"围成区域的外法向"判断，这里底面朝下，写成上侧就错了。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag g">例 6</span><span class="lv">高斯公式 + 挖奇点 · 拔高</span></div>
+    <p>设 $\Sigma$ 是包围原点的任意分片光滑闭曲面，取外侧，$\boldsymbol v=\dfrac{(x,y,z)}{\left(x^{2}+y^{2}+z^{2}\right)^{3/2}}$，求 $\displaystyle\iint_{\Sigma}\boldsymbol v\cdot\boldsymbol n\,\mathrm{d}S$。</p>
+    <details>
+      <summary>解析</summary>
+      <div class="body">
+        <p>当 $(x,y,z)\ne(0,0,0)$ 时直接验证 $\operatorname{div}\boldsymbol v=0$：记 $r=\sqrt{x^2+y^2+z^2}$，则 $\boldsymbol v=\dfrac{\boldsymbol r}{r^3}$，$\dfrac{\partial}{\partial x}\left(\dfrac{x}{r^{3}}\right)=\dfrac{1}{r^{3}}-\dfrac{3x^{2}}{r^{5}}$，三项相加为 $\dfrac{3}{r^{3}}-\dfrac{3r^{2}}{r^{5}}=0$。</p>
+        <p>但原点处 $\boldsymbol v$ 无定义，不能直接对 $\Omega$ 用高斯公式。取小球面 $\Sigma_\varepsilon:x^2+y^2+z^2=\varepsilon^2$，在 $\Omega_\varepsilon$（区域挖去小球）上用高斯公式：</p>
+        <p>$$\iint_{\Sigma}+\iint_{\Sigma_\varepsilon^{-}}=0\ \Longrightarrow\ \iint_{\Sigma}=\iint_{\Sigma_\varepsilon^{+}}$$</p>
+        <p>在 $\Sigma_\varepsilon$ 上，$\boldsymbol n=\dfrac{\boldsymbol r}{\varepsilon}$，$\boldsymbol v\cdot\boldsymbol n=\dfrac{\boldsymbol r\cdot\boldsymbol r}{\varepsilon^{3}\cdot\varepsilon}=\dfrac{1}{\varepsilon^{2}}$，面积为 $4\pi\varepsilon^2$，故</p>
+        <p>$$\iint_{\Sigma}=\frac{1}{\varepsilon^{2}}\cdot 4\pi\varepsilon^{2}=4\pi$$</p>
+        <p style="color:var(--muted);font-size:14px">要点：结果与 $\Sigma$ 的形状、大小完全无关，只与"包围了一个奇点"有关。这是立体角的经典结论，值得直接背下来。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="ex">
+    <div class="ex-head"><span class="tag g">例 7</span><span class="lv">斯托克斯公式 · 拔高</span></div>
+    <p>设 $\Gamma$ 为平面 $x+y+z=1$ 与三个坐标面的交线，取正向（从 $z$ 轴正向看去为逆时针），求 $\displaystyle\oint_{\Gamma}y\,\mathrm{d}x+z\,\mathrm{d}y+x\,\mathrm{d}z$。</p>
+    <details>
+      <summary>解析</summary>
+      <div class="body">
+        <p>取 $\Sigma$ 为平面 $x+y+z=1$ 在第一挂限内的三角形，其边界正是 $\Gamma$。由右手法则，$\Sigma$ 的法向量取 $\boldsymbol n=\dfrac{(1,1,1)}{\sqrt3}$（朝外侧，与逆时针方向配套）。</p>
+        <p>这里 $P=y,\ Q=z,\ R=x$，计算旋度分量：</p>
+        <p>$$R_y-Q_z=0-1=-1,\qquad P_z-R_x=0-1=-1,\qquad Q_x-P_y=0-1=-1$$</p>
+        <p>于是 $\left(\nabla\times\boldsymbol v\right)\cdot\boldsymbol n=(-1,-1,-1)\cdot\dfrac{(1,1,1)}{\sqrt3}=-\sqrt3$。</p>
+        <p>三角形三顶点为 $(1,0,0),(0,1,0),(0,0,1)$，边长 $\sqrt2$，面积 $A=\dfrac{\sqrt3}{4}\cdot 2=\dfrac{\sqrt3}{2}$。故</p>
+        <p>$$\oint_{\Gamma}y\,\mathrm{d}x+z\,\mathrm{d}y+x\,\mathrm{d}z=-\sqrt3\cdot\frac{\sqrt3}{2}=-\frac32$$</p>
+        <p style="color:var(--muted);font-size:14px">要点：$\Sigma$ 取平面后法向是常向量，积分退化成"常数 × 面积"，这是斯托克斯题的标准套路。</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= 13 ================= -->
+<section class="sec" id="s13">
+  <div class="sec-head"><span class="num">13</span><h2>易错清单</h2></div>
+
+  <ul class="traps">
+    <li><b>把 $\mathrm{d}x\mathrm{d}y$ 当成正数。</b>它是<strong>有向投影</strong>，下侧、内侧时为负。所有符号错误的源头都在这里。</li>
+    <li><b>第一类投影时漏掉面积因子。</b>$\mathrm{d}S=\sqrt{1+z_x^2+z_y^2}\,\mathrm{d}x\mathrm{d}y$，漏乘或重复乘都是常见失分点。</li>
+    <li><b>柱面、锥面往 $xOy$ 面投影。</b>投影退化成曲线，积分变成 0 或直接算不出来。这类曲面必须用参数式或投 $yOz$、$zOx$。</li>
+    <li><b>不检查单值性就"一投了之"。</b>球面投 $xOy$ 要分上下两片，各自算完再相加；整球投 $yOz$ 也要分前后两片。</li>
+    <li><b>补面时方向搞反。</b>补面的侧要按"围成区域的<strong>外</strong>法向"判断，通常与题目所给 $\Sigma$ 的方向在视觉上相反。</li>
+    <li><b>用高斯公式前不看奇点。</b>分母含 $x^2+y^2+z^2$ 且区域内能取到 0 的场，必须先挖洞，否则结论全错。</li>
+    <li><b>闭曲面忘了"外侧"。</b>题目给内侧时，用高斯公式后要整体添负号；有些题故意在括号里写"取内侧"。</li>
+    <li><b>斯托克斯公式方向不配套。</b>先定 $\boldsymbol n$ 再定 $\Gamma$（或反之），必须满足右手法则，否则差一个负号。</li>
+    <li><b>照搬第一类的奇偶性。</b>第二类因为有向投影多一个符号，"偶函数"反而积分为 0，结论与第一类正好相反。</li>
+  </ul>
+</section>
+
+<!-- ================= 14 ================= -->
+<section class="sec" id="s14">
+  <div class="sec-head"><span class="num">14</span><h2>解题流程速查</h2></div>
+
+  <div class="flow">
+    <div class="flow-item">
+      <div class="dot">1</div>
+      <h4>看微元，判断类型</h4>
+      <p>出现 $\mathrm{d}S$ → 第一类（无向）；出现 $\mathrm{d}y\mathrm{d}z,\mathrm{d}z\mathrm{d}x,\mathrm{d}x\mathrm{d}y$ → 第二类（有向，必须盯住"侧"）。</p>
+    </div>
+    <div class="flow-item">
+      <div class="dot">2</div>
+      <h4>看曲面是否封闭</h4>
+      <p>封闭且外侧 → 高斯公式；不封闭 → 判断"补面是否划算"（补一块平面后三重积分好算就补）；曲面是某空间闭曲线的边界 → 优先斯托克斯。</p>
+    </div>
+    <div class="flow-item">
+      <div class="dot">3</div>
+      <h4>第一类：投影 + 面积因子</h4>
+      <p>选一个不退化、单值的投影方向；把曲面方程代入被积函数化简；乘上 $\sqrt{1+z_x^2+z_y^2}$ 化成二重积分。球面、柱面直接用参数式。</p>
+    </div>
+    <div class="flow-item">
+      <div class="dot">4</div>
+      <h4>第二类：定号是第一位的</h4>
+      <p>显式曲面先用合一投影 $\pm\iint(-Pz_x-Qz_y+R)\mathrm{d}x\mathrm{d}y$；球面、平面用方向余弦化第一类；逐项投影时每一项单独定号。</p>
+    </div>
+    <div class="flow-item">
+      <div class="dot">5</div>
+      <h4>算之前先找简化</h4>
+      <p>能不能代入曲面方程？有没有对称性或轮换对称？能不能用面积、形心？有没有奇点需要挖洞？这四问能省掉一半计算量。</p>
+    </div>
+    <div class="flow-item">
+      <div class="dot">6</div>
+      <h4>最后检查符号与量纲</h4>
+      <p>通量可正可负（流出为正）；面积、质量必为正。结果的正负与几何直觉是否一致，是最后一道保险。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <b>三句话收尾</b>
+    <p style="margin:8px 0 0">第一类抓"<strong>面积因子</strong>"，第二类抓"<strong>侧与符号</strong>"，闭曲面抓"<strong>高斯 + 补面</strong>"。三者之外的所有技巧——对称性、形心、轮换、代入曲面方程——都只是为了少算几步。</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="quote">曲面没有厚度，但"侧"有正反；<br>积分没有捷径，只有把符号一次定对。</div>
+  <p>本讲义为个人学习资料，按《高等数学》通用体系与考研数学一大纲整理，公式与例题结论均可自行验算，仅供学习交流使用，不作为考试命题依据。</p>
+  <p>配套页面：<a href="变限积分.html">变限积分 · 知识点专题讲义</a>　·　<a href="SymPy与mpmath.html">SymPy 与 mpmath 速查</a></p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  /* ---------- KaTeX ---------- */
+  if (window.renderMathInElement) {
+    try {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+    } catch (e) {
+      document.body.classList.add("no-katex");
+    }
+  } else {
+    document.body.classList.add("no-katex");
+  }
+
+  /* ---------- 阅读进度 ---------- */
+  var bar = document.getElementById("progress");
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- 目录高亮 ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  var secs = Array.prototype.slice.call(document.querySelectorAll("section.sec"));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+
+  function setActive(id) {
+    links.forEach(function (a) { a.classList.remove("active"); });
+    if (map[id]) map[id].classList.add("active");
+  }
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) setActive(en.target.id);
+      });
+    }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
+    secs.forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---------- 展开全部 ---------- */
+  var expandBtn = document.getElementById("expandAll");
+  expandBtn.addEventListener("click", function () {
+    var all = document.querySelectorAll("details");
+    var toOpen = Array.prototype.some.call(all, function (d) { return !d.open; });
+    all.forEach(function (d) { d.open = toOpen; });
+    expandBtn.textContent = toOpen ? "收起全部解析" : "展开全部解析";
+  });
+
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+  });
+
+  /* ---------- 面片倾角与有向投影演示 ---------- */
+  (function () {
+    var g = document.getElementById("tiltG");
+    if (!g) return;
+    var slider = document.getElementById("gSlider");
+    var gLabel = document.getElementById("gLabel");
+    var flipBtn = document.getElementById("flipBtn");
+    var rG = document.getElementById("rG");
+    var rCos = document.getElementById("rCos");
+    var rRatio = document.getElementById("rRatio");
+    var rSign = document.getElementById("rSign");
+
+    var O = { x: 360, y: 262 };
+    var S = 85, AX = S * 0.866, AY = S * 0.5, AZ = S;
+    var L = 1.3;
+    var flipped = false;
+
+    function P(X, Y, Z) {
+      return [O.x + (X - Y) * AX, O.y + (X + Y) * AY - Z * AZ];
+    }
+    function f(n) { return n.toFixed(1); }
+    function poly(pts, fill, stroke, dash, w) {
+      var d = pts.map(function (p) { return f(p[0]) + "," + f(p[1]); }).join(" ");
+      return '<polygon points="' + d + '" fill="' + fill + '" stroke="' + stroke +
+        '" stroke-width="' + (w || 1.4) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + '></polygon>';
+    }
+    function line(a, b, stroke, w, dash, marker) {
+      return '<line x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) +
+        '" stroke="' + stroke + '" stroke-width="' + w + '"' +
+        (dash ? ' stroke-dasharray="' + dash + '"' : "") +
+        (marker ? ' marker-end="url(#' + marker + ')"' : "") + '></line>';
+    }
+    function label(p, txt, color, size, anchor, italic) {
+      return '<text x="' + f(p[0]) + '" y="' + f(p[1]) + '" font-size="' + (size || 13) +
+        '" fill="' + (color || "#3f3b34") + '" text-anchor="' + (anchor || "middle") + '"' +
+        (italic ? ' font-family="Georgia,serif" font-style="italic"' : "") + '>' + txt + '</text>';
+    }
+
+    function draw() {
+      var deg = +slider.value;
+      var rad = deg * Math.PI / 180;
+      var tg = Math.tan(rad);
+      var cg = Math.cos(rad);
+      var sign = flipped ? -1 : 1;
+      var nColor = flipped ? "#2a5a74" : "#a8402a";
+      var nMark = flipped ? "mkNdown" : "mkN";
+      var out = [];
+
+      /* 坐标轴 */
+      out.push(line(P(0, 0, 0), P(0, 0, 2.25), "#c9bfab", 1.2, null, "mkAxis"));
+      out.push(line(P(0, 0, 0), P(2.55, 0, 0), "#c9bfab", 1.2, null, "mkAxis"));
+      out.push(line(P(0, 0, 0), P(0, 2.55, 0), "#c9bfab", 1.2, null, "mkAxis"));
+      var zp = P(0, 0, 2.25), xp = P(2.55, 0, 0), yp = P(0, 2.55, 0);
+      out.push(label([zp[0] + 13, zp[1] + 4], "z", "#857d6f", 14, "start", true));
+      out.push(label([xp[0] + 10, xp[1] + 6], "x", "#857d6f", 14, "start", true));
+      out.push(label([yp[0] - 12, yp[1] + 6], "y", "#857d6f", 14, "end", true));
+
+      /* 投影区域（z = 0） */
+      out.push(poly([P(0, 0, 0), P(L, 0, 0), P(L, L, 0), P(0, L, 0)],
+        "rgba(238,229,213,.75)", "#c9bfab", "5 4", 1.2));
+      var k;
+      for (k = 1; k <= 2; k++) {
+        out.push(line(P(L * k / 3, 0, 0), P(L * k / 3, L, 0), "#d9cfbb", 1, "4 4"));
+        out.push(line(P(0, L * k / 3, 0), P(L, L * k / 3, 0), "#d9cfbb", 1, "4 4"));
+      }
+
+      /* 竖直投影虚线 */
+      var verts = [[0, 0], [L, 0], [L, L], [0, L]];
+      verts.forEach(function (v) {
+        var top = P(v[0], v[1], v[0] * tg);
+        var base = P(v[0], v[1], 0);
+        if (v[0] * tg > 0.01) out.push(line(top, base, "#ddcdb6", 1, "3 4"));
+      });
+
+      /* 曲面片 */
+      out.push(poly([P(0, 0, 0), P(L, 0, L * tg), P(L, L, L * tg), P(0, L, 0)],
+        "rgba(168,64,42,.15)", "#a8402a", null, 1.8));
+      for (k = 1; k <= 2; k++) {
+        out.push(line(P(L * k / 3, 0, L * k / 3 * tg), P(L * k / 3, L, L * k / 3 * tg), "rgba(168,64,42,.5)", 1));
+      }
+
+      /* 法向量与 z 方向参考线 */
+      var Cc = [L / 2, L / 2, L * tg / 2];
+      var cScreen = P(Cc[0], Cc[1], Cc[2]);
+      var nEnd = P(Cc[0] + sign * (-Math.sin(rad)) * 0.78, Cc[1], Cc[2] + sign * cg * 0.78);
+      var zRef = P(Cc[0], Cc[1], Cc[2] + 0.78);
+      out.push(line(cScreen, zRef, "#c9bfab", 1, "4 4"));
+      out.push(line(cScreen, nEnd, nColor, 2.1, null, nMark));
+      out.push('<circle cx="' + f(cScreen[0]) + '" cy="' + f(cScreen[1]) + '" r="2.6" fill="' + nColor + '"></circle>');
+      out.push(label([cScreen[0] + (flipped ? -14 : 14), cScreen[1] - 20], "n", nColor, 15, "middle", true));
+      out.push(label([cScreen[0] + 16, cScreen[1] - 44], "γ", "#857d6f", 13, "start", true));
+
+      /* 文字标注 */
+      var freeEdge = P(L, 0, L * tg);
+      out.push(label([freeEdge[0] + 26, freeEdge[1] - 14], "ΔS", "#a8402a", 14, "middle"));
+      var projCorner = P(L, L, 0);
+      out.push(label([projCorner[0], projCorner[1] + 22], "Δxy（投影）", "#857d6f", 12.5, "middle"));
+      out.push(label([O.x - 14, O.y + 20], "O", "#857d6f", 13, "end", true));
+
+      g.innerHTML = out.join("");
+
+      /* 读数 */
+      gLabel.textContent = deg + "°";
+      rG.textContent = deg + "°";
+      rCos.textContent = cg.toFixed(3);
+      rRatio.textContent = (1 / cg).toFixed(3);
+      var proj = sign * cg;
+      rSign.textContent = (proj >= 0 ? "+" : "−") + Math.abs(proj).toFixed(3) + " ΔS";
+      rSign.style.color = proj >= 0 ? "#a8402a" : "#2a5a74";
+    }
+
+    slider.addEventListener("input", draw);
+    flipBtn.addEventListener("click", function () {
+      flipped = !flipped;
+      flipBtn.textContent = flipped ? "翻回上侧" : "翻到另一侧";
+      flipBtn.classList.toggle("on", flipped);
+      draw();
+    });
+    draw();
+  })();
+});
+</script>
+</body>
+</html>
